@@ -1,0 +1,8 @@
+# Ignora Node_Modules e DIST
+node_modules
+dist
+
+# Ignora os .env, menos o .example
+.env
+.env.*
+!.env.example
