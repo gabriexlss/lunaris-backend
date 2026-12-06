@@ -1,4 +1,11 @@
-import { boolean, pgEnum, pgTable, uuid, varchar } from "drizzle-orm/pg-core"
+import {
+    boolean,
+    pgEnum,
+    pgTable,
+    timestamp,
+    uuid,
+    varchar,
+} from "drizzle-orm/pg-core"
 import { createInsertSchema, createSelectSchema } from "drizzle-orm/zod"
 import { z } from "zod"
 
@@ -13,6 +20,13 @@ export const usuariosTable = pgTable("usuarios", {
     username: varchar({ length: 25 }).notNull().unique(),
     verificado: boolean().default(false).notNull(),
     cargo: cargoEnum().default("usuario").notNull(),
+    criado_em: timestamp("criado_em", { withTimezone: true })
+        .defaultNow()
+        .notNull(),
+    atualizado_em: timestamp("atualizado_em", { withTimezone: true })
+        .defaultNow()
+        .notNull()
+        .$onUpdate(() => new Date()),
 })
 // Criando Tabelas do Zod
 const usuariosSchema = createSelectSchema(usuariosTable)

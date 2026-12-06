@@ -10,9 +10,11 @@
         "ci": "biome ci",
         "check": "biome check --write",
         "start": "node dist/server.js",
-        "db-push": "drizzle-kit push",
-        "db-migrate": "drizzle-kit migrate",
-        "db-generate": "drizzle-kit generate"
+        "db": "echo \"Especifique o comando de db.\" && exit 0",
+        "db:push": "drizzle-kit push",
+        "db:migrate": "drizzle-kit migrate",
+        "db:generate": "drizzle-kit generate",
+        "db:studio": "drizzle-kit studio"
     },
     "keywords": [],
     "author": "gabriexlss",
@@ -27,6 +29,7 @@
     "packageManager": "pnpm@12.26.0",
     "type": "module",
     "dependencies": {
+        "argon2": "^0.45.2",
         "cookie-parser": "^1.4.7",
         "cors": "^2.8.6",
         "dotenv": "^18.0.10",

@@ -1,0 +1,2 @@
+ALTER TABLE "usuarios" ADD COLUMN "criado_em" timestamp with time zone DEFAULT now() NOT NULL;--> statement-breakpoint
+ALTER TABLE "usuarios" ADD COLUMN "atualizado_em" timestamp with time zone DEFAULT now() NOT NULL;

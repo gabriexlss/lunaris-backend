@@ -1,4 +1,5 @@
 import { type Request, type Response, Router } from "express"
+import rotasUsuario from "./routes/usuario.route.js"
 
 // rotas principais serão registradas abaixo
 const router = Router()
@@ -10,5 +11,8 @@ router.get("/health", (_req: Request, res: Response) => {
         "msg-code": 0x00,
     })
 })
+
+// rotas do usuario
+router.use("/usuario", rotasUsuario)
 
 export default router

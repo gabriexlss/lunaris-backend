@@ -1,5 +1,7 @@
 allowBuilds:
     esbuild: true
 permissions:
+    argon2:
+        build: true
     drizzle-kit:
         skills: true

@@ -1,0 +1,176 @@
+{
+    "type": "base",
+    "version": "10",
+    "dialect": "postgres",
+    "id": "a99608bf-c3a0-48e3-b1e0-dda0686b13b0",
+    "prevIds": ["00000000-0000-0000-0000-000000000000"],
+    "footprints": [
+        {
+            "statementType": "create_enum",
+            "statementTarget": ["enum", "public", "cargo"],
+            "writes": [
+                "s|enum|public.cargo",
+                "n|enum|public.cargo",
+                "e|enum|public.cargo",
+                "n|type|public.cargo"
+            ],
+            "reads": ["n|sch|public"]
+        },
+        {
+            "statementType": "create_table",
+            "statementTarget": ["table", "public", "usuarios"],
+            "writes": [
+                "s|tbl|public.usuarios",
+                "n|tbl|public.usuarios",
+                "e|tbl|public.usuarios",
+                "n|rel|public.usuarios",
+                "n|type|public.usuarios",
+                "n|rel|public.usuarios_pkey",
+                "n|rel|public.usuarios_id_key",
+                "n|rel|public.usuarios_email_key",
+                "n|rel|public.usuarios_username_key"
+            ],
+            "reads": ["n|sch|public", "n|enum|public.cargo"]
+        }
+    ],
+    "ddl": [
+        {
+            "schema": "public",
+            "name": "usuarios",
+            "isRlsEnabled": false,
+            "entityType": "tables"
+        },
+        {
+            "schema": "public",
+            "name": "cargo",
+            "values": ["admin", "usuario"],
+            "entityType": "enums"
+        },
+        {
+            "schema": "public",
+            "table": "usuarios",
+            "name": "id",
+            "type": "uuid",
+            "typeSchema": null,
+            "notNull": true,
+            "dimensions": 0,
+            "default": "gen_random_uuid()",
+            "generated": null,
+            "identity": null,
+            "entityType": "columns"
+        },
+        {
+            "schema": "public",
+            "table": "usuarios",
+            "name": "email",
+            "type": "varchar(255)",
+            "typeSchema": null,
+            "notNull": true,
+            "dimensions": 0,
+            "default": null,
+            "generated": null,
+            "identity": null,
+            "entityType": "columns"
+        },
+        {
+            "schema": "public",
+            "table": "usuarios",
+            "name": "senha",
+            "type": "varchar(255)",
+            "typeSchema": null,
+            "notNull": true,
+            "dimensions": 0,
+            "default": null,
+            "generated": null,
+            "identity": null,
+            "entityType": "columns"
+        },
+        {
+            "schema": "public",
+            "table": "usuarios",
+            "name": "nome",
+            "type": "varchar(50)",
+            "typeSchema": null,
+            "notNull": true,
+            "dimensions": 0,
+            "default": null,
+            "generated": null,
+            "identity": null,
+            "entityType": "columns"
+        },
+        {
+            "schema": "public",
+            "table": "usuarios",
+            "name": "username",
+            "type": "varchar(25)",
+            "typeSchema": null,
+            "notNull": true,
+            "dimensions": 0,
+            "default": null,
+            "generated": null,
+            "identity": null,
+            "entityType": "columns"
+        },
+        {
+            "schema": "public",
+            "table": "usuarios",
+            "name": "verificado",
+            "type": "boolean",
+            "typeSchema": null,
+            "notNull": true,
+            "dimensions": 0,
+            "default": "false",
+            "generated": null,
+            "identity": null,
+            "entityType": "columns"
+        },
+        {
+            "schema": "public",
+            "table": "usuarios",
+            "name": "cargo",
+            "type": "cargo",
+            "typeSchema": "public",
+            "notNull": true,
+            "dimensions": 0,
+            "default": "'usuario'",
+            "generated": null,
+            "identity": null,
+            "entityType": "columns"
+        },
+        {
+            "schema": "public",
+            "table": "usuarios",
+            "name": "usuarios_pkey",
+            "columns": ["id"],
+            "nameExplicit": false,
+            "entityType": "pks"
+        },
+        {
+            "schema": "public",
+            "table": "usuarios",
+            "name": "usuarios_id_key",
+            "nameExplicit": false,
+            "columns": ["id"],
+            "nullsNotDistinct": false,
+            "entityType": "uniques"
+        },
+        {
+            "schema": "public",
+            "table": "usuarios",
+            "name": "usuarios_email_key",
+            "nameExplicit": false,
+            "columns": ["email"],
+            "nullsNotDistinct": false,
+            "entityType": "uniques"
+        },
+        {
+            "schema": "public",
+            "table": "usuarios",
+            "name": "usuarios_username_key",
+            "nameExplicit": false,
+            "columns": ["username"],
+            "nullsNotDistinct": false,
+            "entityType": "uniques"
+        }
+    ]
+}
