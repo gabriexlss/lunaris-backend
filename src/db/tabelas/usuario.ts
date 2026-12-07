@@ -1,11 +1,4 @@
-import {
-    boolean,
-    pgEnum,
-    pgTable,
-    timestamp,
-    uuid,
-    varchar,
-} from "drizzle-orm/pg-core"
+import { boolean, pgEnum, pgTable, timestamp, uuid, varchar } from "drizzle-orm/pg-core"
 import { createInsertSchema, createSelectSchema } from "drizzle-orm/zod"
 import { z } from "zod"
 
@@ -20,9 +13,7 @@ export const usuariosTable = pgTable("usuarios", {
     username: varchar({ length: 25 }).notNull().unique(),
     verificado: boolean().default(false).notNull(),
     cargo: cargoEnum().default("usuario").notNull(),
-    criado_em: timestamp("criado_em", { withTimezone: true })
-        .defaultNow()
-        .notNull(),
+    criado_em: timestamp("criado_em", { withTimezone: true }).defaultNow().notNull(),
     atualizado_em: timestamp("atualizado_em", { withTimezone: true })
         .defaultNow()
         .notNull()
@@ -44,18 +35,9 @@ export const criarUsuarioSchema = createInsertSchema(usuariosTable)
             .min(8, "A Senha deve possuir 8 caracteres")
             .max(25, "A Senha deve possuir no máximo 25 caracteres")
             .regex(/[0-9]/, "A Senha deve possuir pelo menos um número.")
-            .regex(
-                /[a-z]/,
-                "A Senha deve possuir pelo menos uma letra minúscula.",
-            )
-            .regex(
-                /[A-Z]/,
-                "A Senha deve possuir pelo menos uma letra maiúscula.",
-            )
-            .regex(
-                /[\W_]/,
-                "A Senha deve possuir pelo menos um caracter especial.",
-            ),
+            .regex(/[a-z]/, "A Senha deve possuir pelo menos uma letra minúscula.")
+            .regex(/[A-Z]/, "A Senha deve possuir pelo menos uma letra maiúscula.")
+            .regex(/[\W_]/, "A Senha deve possuir pelo menos um caracter especial."),
         email: z
             .email("Email não possui formato de Email.")
             .min(5, "Email não pode ser vazio.")
@@ -66,9 +48,7 @@ export const logarUsuarioSchema = criarUsuarioSchema
         senha: true,
     })
     .extend({
-        login: z
-            .string("Login deve ser uma string")
-            .min(1, "login não pode estar vazio."),
+        login: z.string("Login deve ser uma string").min(1, "login não pode estar vazio."),
     })
 
 export type Usuario = z.infer<typeof usuariosSchema>

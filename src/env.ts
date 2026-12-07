@@ -3,9 +3,7 @@ import { z } from "zod"
 
 // schema do .env
 const envSchema = z.object({
-    DATABASE_URL: z
-        .string("URL do Banco de Dados deve ser uma String.")
-        .min(5, "URL Curta demais para ser válida."),
+    DATABASE_URL: z.string("URL do Banco de Dados deve ser uma String.").min(5, "URL Curta demais para ser válida."),
     NODE_ENV: z.enum(["development", "production"]),
     PORT: z.coerce
         .number("Porta do ENV deve ser um número")
@@ -27,8 +25,8 @@ const envSchema = z.object({
                 .string({ error: "Origem do CORS deve ser uma String." }) // Use invalid_type_error se estiver no Zod v3
                 .trim()
                 .min(1, "Origem do CORS não pode estar vazia."),
-            { error: "Lista de Origens do CORS deve ser um Array." },
-        ),
+            { error: "Lista de Origens do CORS deve ser um Array." }
+        )
     ),
     JWT_SECRET: z
         .string("Segredo JWT deve ser uma string")

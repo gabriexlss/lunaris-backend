@@ -25,7 +25,7 @@ app.use(
         origin: env.CORS,
         methods: ["GET", "POST", "PATCH", "DELETE"],
         credentials: true,
-    }),
+    })
 )
 
 // permitindo que o servidor leia JSON

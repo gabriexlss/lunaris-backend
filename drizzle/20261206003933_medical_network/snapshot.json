@@ -8,12 +8,7 @@
         {
             "statementType": "create_enum",
             "statementTarget": ["enum", "public", "cargo"],
-            "writes": [
-                "s|enum|public.cargo",
-                "n|enum|public.cargo",
-                "e|enum|public.cargo",
-                "n|type|public.cargo"
-            ],
+            "writes": ["s|enum|public.cargo", "n|enum|public.cargo", "e|enum|public.cargo", "n|type|public.cargo"],
             "reads": ["n|sch|public"]
         },
         {

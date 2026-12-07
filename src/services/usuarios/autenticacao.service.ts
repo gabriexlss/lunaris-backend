@@ -1,5 +1,5 @@
 import argon2 from "argon2"
-import { and, eq, isNull, or } from "drizzle-orm"
+import { and, desc, eq, gt, isNotNull, isNull, lt, or, sql } from "drizzle-orm"
 import { jwtVerify, SignJWT } from "jose"
 import { db } from "../../db/index.js"
 import { dispositivosTable, usuariosTable } from "../../db/schema.js"
@@ -28,23 +28,18 @@ interface validarDispositivoProps {
     dispositivo: string
     usuario: string
 }
+interface obterDispositivosProps {
+    revogados: boolean
+    dispositivoAtual?: string
+    usuario: string
+}
 export const serviceAutenticacao = {
-    logarUsuarioCredencial: async ({
-        login,
-        senha,
-        ip,
-        agente,
-    }: logarUsuarioProps) => {
+    logarUsuarioCredencial: async ({ login, senha, ip, agente }: logarUsuarioProps) => {
         // tentando achar o usuario pelo login com base no email
         const [usuario] = await db
             .select({ id: usuariosTable.id, senha: usuariosTable.senha })
             .from(usuariosTable)
-            .where(
-                or(
-                    eq(usuariosTable.email, login),
-                    eq(usuariosTable.username, login),
-                ),
-            )
+            .where(or(eq(usuariosTable.email, login), eq(usuariosTable.username, login)))
 
         // se entrar nesse if, não achou nem pelo email nem pelo username, então retorna undefined
         if (!usuario) {
@@ -67,19 +62,9 @@ export const serviceAutenticacao = {
     // efetiva o login do usuario, registrando seu dispositivo e criando seu token
     efetivarLogin: async ({ id, ip, agente }: efetivarLoginProps) => {
         // tratando o agente
-        const Dispositivos = [
-            "Bot",
-            "iPhone",
-            "iPad",
-            "Android",
-            "ChromeOS",
-            "Windows",
-            "macOS",
-            "Linux",
-        ] as const
+        const Dispositivos = ["Bot", "iPhone", "iPad", "Android", "ChromeOS", "Windows", "macOS", "Linux"] as const
 
-        const agenteTratado =
-            Dispositivos.find((so) => agente.includes(so)) ?? "Desconhecido"
+        const agenteTratado = Dispositivos.find((so) => agente.includes(so)) ?? "Desconhecido"
 
         // inserindo na tabela de dispositivos q meio que serve como sessões.
         const [sessao] = await db
@@ -103,10 +88,7 @@ export const serviceAutenticacao = {
         return token
     },
     // remove o login do usuario
-    desefetivarLogin: async ({
-        dispositivo,
-        usuario,
-    }: desefetivarLoginProps) => {
+    desefetivarLogin: async ({ dispositivo, usuario }: desefetivarLoginProps) => {
         // atualiza o dispositivo com a data atual no revogado, se não especificar dispostivo, revoga todos do usuario
         await db
             .update(dispositivosTable)
@@ -114,11 +96,9 @@ export const serviceAutenticacao = {
             .where(
                 and(
                     eq(dispositivosTable.usuario_id, usuario),
-                    dispositivo
-                        ? eq(dispositivosTable.id, dispositivo)
-                        : undefined,
-                    isNull(dispositivosTable.revogado_em),
-                ),
+                    dispositivo ? eq(dispositivosTable.id, dispositivo) : undefined,
+                    isNull(dispositivosTable.revogado_em)
+                )
             )
         return
     },
@@ -137,10 +117,7 @@ export const serviceAutenticacao = {
                 algorithms: ["HS256"],
             })
             const { usuario, dispositivo } = payload
-            if (
-                typeof usuario === "string" &&
-                typeof dispositivo === "string"
-            ) {
+            if (typeof usuario === "string" && typeof dispositivo === "string") {
                 JWT = {
                     usuario: usuario,
                     dispositivo: dispositivo,
@@ -163,10 +140,7 @@ export const serviceAutenticacao = {
         }
         return JWT
     },
-    validarDispositivo: async ({
-        dispositivo,
-        usuario,
-    }: validarDispositivoProps) => {
+    validarDispositivo: async ({ dispositivo, usuario }: validarDispositivoProps) => {
         // faz o update da ultima atualização na tabela e de brinde ja verifica se o registro existe
         const valido = await db
             .update(dispositivosTable)
@@ -175,13 +149,47 @@ export const serviceAutenticacao = {
                 and(
                     eq(dispositivosTable.id, dispositivo),
                     eq(dispositivosTable.usuario_id, usuario),
-                    isNull(dispositivosTable.revogado_em)
-                ),
+                    isNull(dispositivosTable.revogado_em),
+                    gt(sql`${dispositivosTable.criado_em} + INTERVAL '30 days'`, new Date())
+                )
             )
 
-        if (!valido) {
+        if (!valido.rowCount) {
             return false
         }
         return true
+    },
+    // obtem os usuarios pelo usuario (id) ou username ou obtem todos
+    obterDispositivos: async ({ revogados = false, dispositivoAtual, usuario }: obterDispositivosProps) => {
+        // pega os dados do dispositivo do banco
+        const dispositivos = await db
+            .select()
+            .from(dispositivosTable)
+            .where(
+                and(
+                    revogados
+                        ? or(
+                              isNotNull(dispositivosTable.revogado_em),
+                              lt(sql`${dispositivosTable.criado_em} + INTERVAL '30 days'`, sql`NOW()`)
+                          )
+                        : isNull(dispositivosTable.revogado_em),
+                    eq(dispositivosTable.usuario_id, usuario),
+                    revogados ? undefined : gt(sql`${dispositivosTable.criado_em} + INTERVAL '30 days'`, sql`NOW()`)
+                )
+            )
+            .orderBy(desc(dispositivosTable.utilizado_em))
+
+        // se nao vier nada, retorna undefined
+        if (dispositivos.length === 0) {
+            return undefined
+        }
+
+        const dispositivosFormatados = dispositivos.map(({ usuario_id: _, ...disp }) => ({
+            ...disp,
+            atual: disp.id === dispositivoAtual,
+        }))
+
+        // retorna os dados
+        return dispositivosFormatados
     },
 }

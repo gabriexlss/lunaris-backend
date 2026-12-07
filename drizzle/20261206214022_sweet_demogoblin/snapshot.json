@@ -28,32 +28,19 @@
                 "n|con|public.usuarios.usuarios_id_key",
                 "n|rel|public.usuarios_id_key"
             ],
-            "reads": [
-                "n|tbl|public.usuarios",
-                "n|sch|public",
-                "e|col|public.usuarios.id"
-            ],
+            "reads": ["n|tbl|public.usuarios", "n|sch|public", "e|col|public.usuarios.id"],
             "sharedWrites": ["e|uniqueness|public.usuarios.id"]
         },
         {
             "statementType": "create_index",
-            "statementTarget": [
-                "index",
-                "public",
-                "dispositivos",
-                "dispositivos_usuario_id_idx"
-            ],
+            "statementTarget": ["index", "public", "dispositivos", "dispositivos_usuario_id_idx"],
             "writes": [
                 "s|idx|public.dispositivos_usuario_id_idx",
                 "n|idx|public.dispositivos_usuario_id_idx",
                 "e|idx|public.dispositivos_usuario_id_idx",
                 "n|rel|public.dispositivos_usuario_id_idx"
             ],
-            "reads": [
-                "n|tbl|public.dispositivos",
-                "n|sch|public",
-                "n|col|public.dispositivos.usuario_id"
-            ]
+            "reads": ["n|tbl|public.dispositivos", "n|sch|public", "n|col|public.dispositivos.usuario_id"]
         },
         {
             "statementType": "create_fk",
