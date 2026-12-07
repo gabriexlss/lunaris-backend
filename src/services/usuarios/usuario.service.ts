@@ -1,7 +1,7 @@
 import argon2 from "argon2"
-import { db } from "../db/index.js"
-import { usuariosTable } from "../db/schema.js"
-import { extrairErro } from "../utils/extrairErros.js"
+import { db } from "../../db/index.js"
+import { usuariosTable } from "../../db/schema.js"
+import { extrairErro } from "../../utils/extrairErros.js"
 
 // tipos
 interface criarUsuarioProps {

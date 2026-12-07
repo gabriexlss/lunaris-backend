@@ -30,6 +30,10 @@ const envSchema = z.object({
             { error: "Lista de Origens do CORS deve ser um Array." },
         ),
     ),
+    JWT_SECRET: z
+        .string("Segredo JWT deve ser uma string")
+        .min(32, "Um JWT minimamente seguro deve ter no minimo 32 digitos")
+        .transform((secret) => new TextEncoder().encode(secret)),
 })
 
 const envCorrigida = envSchema.safeParse(process.env)

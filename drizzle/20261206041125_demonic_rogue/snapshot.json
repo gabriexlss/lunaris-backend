@@ -1,81 +1,68 @@
 {
-  "type": "diff",
-  "version": "10",
-  "dialect": "postgres",
-  "id": "56aa2024-1ab4-45d5-a8c2-4934ad2258ea",
-  "prevIds": [
-    "a99608bf-c3a0-48e3-b1e0-dda0686b13b0"
-  ],
-  "footprints": [
-    {
-      "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "usuarios",
-        "criado_em"
-      ],
-      "writes": [
-        "s|col|public.usuarios.criado_em",
-        "n|col|public.usuarios.criado_em",
-        "e|col|public.usuarios.criado_em"
-      ],
-      "reads": [
-        "n|tbl|public.usuarios",
-        "n|sch|public"
-      ]
-    },
-    {
-      "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "usuarios",
-        "atualizado_em"
-      ],
-      "writes": [
-        "s|col|public.usuarios.atualizado_em",
-        "n|col|public.usuarios.atualizado_em",
-        "e|col|public.usuarios.atualizado_em"
-      ],
-      "reads": [
-        "n|tbl|public.usuarios",
-        "n|sch|public"
-      ]
-    }
-  ],
-  "deltas": [
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "usuarios",
-        "name": "criado_em",
-        "type": "timestamp with time zone",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "now()",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "usuarios",
-        "name": "atualizado_em",
-        "type": "timestamp with time zone",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "now()",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    }
-  ]
+    "type": "diff",
+    "version": "10",
+    "dialect": "postgres",
+    "id": "56aa2024-1ab4-45d5-a8c2-4934ad2258ea",
+    "prevIds": ["a99608bf-c3a0-48e3-b1e0-dda0686b13b0"],
+    "footprints": [
+        {
+            "statementType": "add_column",
+            "statementTarget": ["column", "public", "usuarios", "criado_em"],
+            "writes": [
+                "s|col|public.usuarios.criado_em",
+                "n|col|public.usuarios.criado_em",
+                "e|col|public.usuarios.criado_em"
+            ],
+            "reads": ["n|tbl|public.usuarios", "n|sch|public"]
+        },
+        {
+            "statementType": "add_column",
+            "statementTarget": [
+                "column",
+                "public",
+                "usuarios",
+                "atualizado_em"
+            ],
+            "writes": [
+                "s|col|public.usuarios.atualizado_em",
+                "n|col|public.usuarios.atualizado_em",
+                "e|col|public.usuarios.atualizado_em"
+            ],
+            "reads": ["n|tbl|public.usuarios", "n|sch|public"]
+        }
+    ],
+    "deltas": [
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "usuarios",
+                "name": "criado_em",
+                "type": "timestamp with time zone",
+                "typeSchema": null,
+                "notNull": true,
+                "dimensions": 0,
+                "default": "now()",
+                "generated": null,
+                "identity": null,
+                "entityType": "columns"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "usuarios",
+                "name": "atualizado_em",
+                "type": "timestamp with time zone",
+                "typeSchema": null,
+                "notNull": true,
+                "dimensions": 0,
+                "default": "now()",
+                "generated": null,
+                "identity": null,
+                "entityType": "columns"
+            }
+        }
+    ]
 }

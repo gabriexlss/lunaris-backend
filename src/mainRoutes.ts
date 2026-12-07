@@ -1,5 +1,5 @@
 import { type Request, type Response, Router } from "express"
-import rotasUsuario from "./routes/usuario.route.js"
+import rotasUsuario from "./routes/usuario/usuario.route.js"
 
 // rotas principais serão registradas abaixo
 const router = Router()

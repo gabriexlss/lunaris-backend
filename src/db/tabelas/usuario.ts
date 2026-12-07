@@ -13,7 +13,7 @@ export const cargoEnum = pgEnum("cargo", ["admin", "usuario"])
 
 // Tabela do usuario
 export const usuariosTable = pgTable("usuarios", {
-    id: uuid().primaryKey().defaultRandom().unique(),
+    id: uuid().primaryKey().defaultRandom(),
     email: varchar({ length: 255 }).notNull().unique(),
     senha: varchar({ length: 255 }).notNull(),
     nome: varchar({ length: 50 }).notNull(),
@@ -61,5 +61,14 @@ export const criarUsuarioSchema = createInsertSchema(usuariosTable)
             .min(5, "Email não pode ser vazio.")
             .max(255, "Email muito longo."),
     })
+export const logarUsuarioSchema = criarUsuarioSchema
+    .pick({
+        senha: true,
+    })
+    .extend({
+        login: z
+            .string("Login deve ser uma string")
+            .min(1, "login não pode estar vazio."),
+    })
 
-export type users = z.infer<typeof usuariosSchema>
+export type Usuario = z.infer<typeof usuariosSchema>

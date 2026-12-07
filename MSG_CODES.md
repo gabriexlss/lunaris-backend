@@ -2,4 +2,7 @@
 
 ---
 
-- `0x00`: Sucesso na operação
+- `0`: Sucesso na operação
+- `1`: Erro Interno do Servidor
+- `2`: Dados inválidos/Incorretos
+- `3`:
