@@ -1,6 +1,6 @@
 import type { Request, Response } from "express"
 import { z } from "zod"
-import { criarUsuarioSchema } from "../../db/schema.js"
+import { criarUsuarioSchema, editarUsuarioSchema } from "../../db/schema.js"
 import { serviceUsuario } from "../../services/usuarios/usuario.service.js"
 import { extrairErro } from "../../utils/extrairErros.js"
 
@@ -51,6 +51,69 @@ export const controllerUsuario = {
             "msg-code": 0,
         })
     },
+    // edita o usuario
+    editarUsuario: async (req: Request, res: Response) => {
+        // recebendo dados
+        const dadosBrutos = editarUsuarioSchema.safeParse(req.body)
+
+        // validação
+        if(!dadosBrutos.success){
+            return res.status(400).json({
+                msg: "Dados Inválidos para criação do usuario.",
+                "msg-code": 2,
+                erro: z.prettifyError(dadosBrutos.error),
+            })
+        }
+        // desestruturação
+        const { nome, username, senha, email, senhaAtual } = dadosBrutos.data
+        const usuario = req.usuario
+
+        // chamando o service
+        try {
+            await serviceUsuario.editarUsuario({ nome, username, senha, email, senhaAtual, usuario })
+        } catch (erro) {
+            const { message } = extrairErro.erro(erro)
+
+            switch (message) {
+                case "NO_FIELDS_SUBMITTED":
+                    return res.status(400).json({
+                        msg: "Nenhum campo enviado para editar o usuario.",
+                        "erro-msg": 7,
+                    })
+                case "CURRENT_PASSWORD_NOT_SENT":
+                    return res.status(400).json({
+                        msg: "Impossivel mudar a senha sem enviar a senha atual.",
+                        "erro-msg": 8,
+                    })
+                case "PASSWORDS_NOT_MATCH":
+                    return res.status(401).json({
+                        msg: "Senha atual inválida para realizar a troca da senha.",
+                        "erro-msg": 9,
+                    })
+                case "EMAIL_UNIQUE":
+                    return res.status(409).json({
+                        msg: "Email já cadastrado no Lunaris.",
+                        "erro-msg": 3,
+                    })
+                case "USERNAME_UNIQUE":
+                    return res.status(409).json({
+                        msg: "Username já cadastrado no Lunaris.",
+                        "erro-msg": 4,
+                    })
+                default:
+                    console.error("Erro no endpoint de editar usuario, erro: ", erro)
+                    return res.status(500).json({
+                        msg: "Erro Interno no Servidor.",
+                        "erro-msg": 1,
+                    })
+                }
+            }
+            // retornando o usuario
+            return res.status(200).json({
+            msg: "Usuario Editado com sucesso.",
+            "msg-code": 0,
+        })
+    },
     // obtem o usuario pelo id no cookie
     obterUsuario: async (req: Request, res: Response) => {
         const usuario = req.usuario
@@ -64,9 +127,10 @@ export const controllerUsuario = {
                     "msg-code": 6,
                 })
             }
+            const usuariosTratados = dadosUsuario.map(({ senha, ...u }) => u)
 
             return res.status(200).json({
-                usuarios: dadosUsuario,
+                usuarios: usuariosTratados,
                 "msg-code": 0,
             })
         } catch (erro) {

@@ -24,10 +24,11 @@ const usuariosSchema = createSelectSchema(usuariosTable)
 
 // Criação do Usuario.
 export const criarUsuarioSchema = createInsertSchema(usuariosTable)
-    .omit({
-        id: true,
-        verificado: true,
-        cargo: true,
+    .pick({
+        nome: true,
+        username: true,
+        email: true,
+        senha: true
     })
     .extend({
         senha: z
@@ -43,6 +44,7 @@ export const criarUsuarioSchema = createInsertSchema(usuariosTable)
             .min(5, "Email não pode ser vazio.")
             .max(255, "Email muito longo."),
     })
+// schema pra logar o usuario
 export const logarUsuarioSchema = criarUsuarioSchema
     .pick({
         senha: true,
@@ -50,5 +52,9 @@ export const logarUsuarioSchema = criarUsuarioSchema
     .extend({
         login: z.string("Login deve ser uma string").min(1, "login não pode estar vazio."),
     })
+// schema pra editar o usuario
+export const editarUsuarioSchema = criarUsuarioSchema.extend({
+    senhaAtual: criarUsuarioSchema.shape.senha
+}).partial()
 
 export type Usuario = z.infer<typeof usuariosSchema>

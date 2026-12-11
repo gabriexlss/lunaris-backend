@@ -12,6 +12,9 @@ router.post("/", controllerUsuario.criarUsuario)
 // obter usuario
 router.get("/", middlewareAutenticacao, controllerUsuario.obterUsuario)
 
+// editar usuario
+router.patch("/", middlewareAutenticacao, controllerUsuario.editarUsuario)
+
 // rotas de autenticação
 router.use("/autenticacao", rotasAutenticacao)
 
