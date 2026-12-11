@@ -3,6 +3,7 @@ import { z } from "zod"
 import { criarUsuarioSchema, editarUsuarioSchema } from "../../db/schema.js"
 import { serviceUsuario } from "../../services/usuarios/usuario.service.js"
 import { extrairErro } from "../../utils/extrairErros.js"
+import { env } from "../../env.js";
 
 // controller do usuario
 export const controllerUsuario = {
@@ -20,10 +21,13 @@ export const controllerUsuario = {
         }
         // desestruturação
         const { nome, username, email, senha } = dadosBrutos.data
+        const agente = req.headers["user-agent"] ?? "Desconhecido"
+        const ip = req.ip ?? "0.0.0.0"
 
         // chamando o service
+        let token: string
         try {
-            await serviceUsuario.criarUsuario({ username, nome, email, senha })
+            ({ token } = await serviceUsuario.criarUsuario({ username, nome, email, senha, ip, agente }))
         } catch (erro) {
             const { message } = extrairErro.erro(erro)
 
@@ -46,10 +50,19 @@ export const controllerUsuario = {
                     })
             }
         }
-        return res.status(201).json({
-            msg: "Usuario Criado com sucesso.",
-            "msg-code": 0,
-        })
+        return res
+                .status(201)
+                .cookie("sessao_token", token, {
+                    httpOnly: true,
+                    secure: env.NODE_ENV === "production",
+                    sameSite: "lax",
+                    maxAge: 30 * 24 * 60 * 60 * 1000, // 30 dias
+                    path: "/",
+                })
+                .json({
+                    msg: "Usuario Criado com sucesso.",
+                    "msg-code": 0,
+                })
     },
     // edita o usuario
     editarUsuario: async (req: Request, res: Response) => {

@@ -12,6 +12,8 @@ interface criarUsuarioProps {
     nome: string
     senha: string
     email: string
+    ip: string
+    agente: string
 }
 interface obterUsuarioProps {
     usuario?: string
@@ -28,7 +30,7 @@ interface editarUsuarioProps {
     usuario: string
 }
 export const serviceUsuario = {
-    criarUsuario: async ({ username, nome, senha, email }: criarUsuarioProps) => {
+    criarUsuario: async ({ username, nome, senha, email, ip, agente }: criarUsuarioProps) => {
         // criando o hash da senha
         const senhaHash = await argon2.hash(senha)
 
@@ -53,8 +55,17 @@ export const serviceUsuario = {
         if(!usuario){
             throw new Error ("USER_NOT_CREATED")
         }
+        // efetivo o login
+        const token = await serviceAutenticacao.efetivarLogin({
+            id: usuario.id,
+            ip,
+            agente
+        })
         // retorna o usuario
-        return usuario
+        return {
+            usuario,
+            token
+        }
     },
     // obtem os usuarios pelo usuario (id) ou username ou obtem todos
     obterUsuario: async ({
