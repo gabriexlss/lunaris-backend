@@ -1,6 +1,6 @@
 import type { Request, Response } from "express"
 import { z } from "zod"
-import { criarUsuarioSchema, editarUsuarioSchema } from "../../db/schema.js"
+import { criarUsuarioSchema, editarUsuarioSchema, excluirUsuarioSchema } from "../../db/schema.js"
 import { serviceUsuario } from "../../services/usuarios/usuario.service.js"
 import { extrairErro } from "../../utils/extrairErros.js"
 import { env } from "../../env.js";
@@ -153,5 +153,48 @@ export const controllerUsuario = {
                 "msg-code": 1,
             })
         }
+    },
+    // edita o usuario
+    excluirUsuario: async (req: Request, res: Response) => {
+        // recebendo dados
+        const dadosBrutos = excluirUsuarioSchema.safeParse(req.body)
+
+        // validação
+        if(!dadosBrutos.success){
+            return res.status(400).json({
+                msg: "Dados Inválidos para excluir usuario.",
+                "msg-code": 2,
+                erro: z.prettifyError(dadosBrutos.error),
+            })
+        }
+        // desestruturação
+        const { senha } = dadosBrutos.data
+        const usuario = req.usuario
+
+        // chamando o service
+        try {
+            await serviceUsuario.excluirUsuario({ senha, usuario })
+        } catch (erro) {
+            const { message } = extrairErro.erro(erro)
+
+            switch (message) {
+                case "PASSWORDS_NOT_MATCH":
+                    return res.status(401).json({
+                        msg: "Senha inválida para excluir conta.",
+                        "erro-msg": 10,
+                    })
+                default:
+                    console.error("Erro no endpoint de excluir usuario, erro: ", erro)
+                    return res.status(500).json({
+                        msg: "Erro Interno no Servidor.",
+                        "erro-msg": 1,
+                    })
+                }
+            }
+            // retornando o usuario
+            return res.status(200).json({
+            msg: "Usuario excluido com sucesso.",
+            "msg-code": 0,
+        })
     },
 }

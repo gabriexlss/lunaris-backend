@@ -3,7 +3,6 @@ import { eq, getTableColumns, or } from "drizzle-orm"
 import { db } from "../../db/index.js"
 import { type Usuario, usuariosTable } from "../../db/schema.js"
 import { extrairErro } from "../../utils/extrairErros.js"
-import { buildDecoders } from "drizzle-orm/postgres/client/dist/decode";
 import { serviceAutenticacao } from "./autenticacao.service.js";
 
 // tipos
@@ -27,6 +26,10 @@ interface editarUsuarioProps {
     senha?: string | undefined
     email?: string | undefined
     senhaAtual?: string | undefined
+    usuario: string
+}
+interface deletarUsuarioProps {
+    senha: string
     usuario: string
 }
 export const serviceUsuario = {
@@ -157,5 +160,26 @@ export const serviceUsuario = {
 
         // retorno
         return update
+    },
+    excluirUsuario: async ({ senha, usuario }: deletarUsuarioProps) => {
+        // pega o usuario atual
+        const [usuarioAtual] = await serviceUsuario.obterUsuario({ usuario, withPassword: true }) ?? []
+
+        // se nao tiver vindo nem usuario nem senha tem algo de mt errado, ai manda um erro vazio msm
+        if(!usuarioAtual || !usuarioAtual.senha){
+            throw new Error()
+        }
+
+        // valida se a senha ta certa
+        if(!await argon2.verify(usuarioAtual.senha, senha)){
+            throw new Error("PASSWORDS_NOT_MATCH")
+        }
+
+        // deleta o usuario de forma irreversivel, alias, por isso pedi a senha, pra nao fazer cagada
+        await db.delete(usuariosTable).where(
+            eq(usuariosTable.id, usuario)
+        )
+
+        return
     }
 }

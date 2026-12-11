@@ -57,4 +57,8 @@ export const editarUsuarioSchema = criarUsuarioSchema.extend({
     senhaAtual: criarUsuarioSchema.shape.senha
 }).partial()
 
+export const excluirUsuarioSchema = usuariosSchema.pick({
+    senha: true
+})
+
 export type Usuario = z.infer<typeof usuariosSchema>

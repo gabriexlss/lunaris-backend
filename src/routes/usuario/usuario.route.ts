@@ -15,6 +15,9 @@ router.get("/", middlewareAutenticacao, controllerUsuario.obterUsuario)
 // editar usuario
 router.patch("/", middlewareAutenticacao, controllerUsuario.editarUsuario)
 
+// excluir usuario
+router.delete("/", middlewareAutenticacao, controllerUsuario.excluirUsuario)
+
 // rotas de autenticação
 router.use("/autenticacao", rotasAutenticacao)
 
