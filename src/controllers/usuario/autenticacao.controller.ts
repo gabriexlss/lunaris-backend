@@ -3,6 +3,7 @@ import { z } from "zod"
 import { logarUsuarioSchema } from "../../db/schema.js"
 import { env } from "../../env.js"
 import { serviceAutenticacao } from "../../services/usuarios/autenticacao.service.js"
+import { extrairErro } from "../../utils/extrairErros.js";
 
 // controller da autenticacao
 export const controllerAutenticacao = {
@@ -111,9 +112,18 @@ export const controllerAutenticacao = {
             // chamando service
             await serviceAutenticacao.desefetivarLogin({
                 usuario,
-                dispositivo: todos ? dispositivo : undefined
+                dispositivo: todos ? undefined : dispositivo
             })
         } catch (erro) {
+            const { message } = extrairErro.erro(erro)
+
+            switch(message){
+                case "NO_DEVICES_EXCLUDED":
+                    return res.status(404).json({
+                        msg: "Nenhum dispositivo encontrado pra revogar.",
+                        "msg-code": 9
+                    })                    
+            }
             console.error("Erro no endpoint de deslogar usuario, erro: ", erro)
             return res.status(500).json({
                 msg: "Erro Interno no Servidor.",
@@ -123,7 +133,7 @@ export const controllerAutenticacao = {
         // retornando usuario
         // não precisa deletar o cookie, pq se o dispositivo atual do usuario tiver sido removido, o middleware ja vai remover automaticamente
         return res.status(200).json({
-            msg: "Usuario Deslogado.",
+            msg: "Dispositivo(s) Desconectado(s).",
             "msg-code": 0,
         })
     },

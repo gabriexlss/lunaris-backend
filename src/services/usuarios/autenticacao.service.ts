@@ -101,7 +101,9 @@ export const serviceAutenticacao = {
                 )
             )
             .returning()
-        
+        if(dispositivos.length === 0){
+            throw new Error("NO_DEVICES_EXCLUDED")
+        }
         return
     },
     // recebe um token jwt e devolve os dados dele
