@@ -11,9 +11,6 @@ router.post("/", controllerAutenticacao.logarUsuario)
 // Faz o logout do usuario
 router.delete("/", middlewareAutenticacao, controllerAutenticacao.deslogarUsuario)
 
-// revoga todos os dispositivos do usuario
-router.delete("/todos", middlewareAutenticacao, controllerAutenticacao.deslogarDispositivos)
-
 // obter dispositivos
 router.get("/", middlewareAutenticacao, controllerAutenticacao.obterDispositivos)
 

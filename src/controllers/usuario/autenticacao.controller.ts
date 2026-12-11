@@ -63,11 +63,56 @@ export const controllerAutenticacao = {
         }
     },
     deslogarUsuario: async (req: Request, res: Response) => {
+        // criação do schema
+        const deslogarUsuarioSchema = z.object({
+            todos: z.preprocess((t) => {
+                if(typeof t === "boolean"){
+                    return t
+                } else if (typeof t === "string"){
+                    const normalizado = t.trim().toLowerCase()
+
+                    switch(normalizado){
+                        case "true":
+                            return true
+                        case "false":
+                            return false
+                        default:
+                            return undefined
+                    }
+                } else {
+                    return undefined
+                }
+            },
+            z.boolean("'todos' deve ser um valor booleano").default(false)
+        ),
+        dispositivo: z.string("Dispositivo deve ser um string.").min(1, "dispositivo não pode ser vazio").max(255, "dispositivo não pode passar de 255 caracteres").trim().optional()
+        })
+
+        const dadosBrutos = deslogarUsuarioSchema.safeParse(req.query)
+
+        if (!dadosBrutos.success) {
+            return res.status(400).json({
+                msg: "Query Inválida para desefetivar login dos dispositivo(s).",
+                "msg-code": 2,
+                erro: z.prettifyError(dadosBrutos.error),
+            })
+        }
+        let dispositivo: string
+        const { todos, dispositivo: dispositivoAtual } = dadosBrutos.data
+
+        if(dispositivoAtual){
+            dispositivo = dispositivoAtual
+        } else {
+            dispositivo = req.dispositivo
+        }
         const usuario = req.usuario
-        const dispositivo = req.dispositivo
+
         try {
             // chamando service
-            await serviceAutenticacao.desefetivarLogin({ usuario, dispositivo })
+            await serviceAutenticacao.desefetivarLogin({
+                usuario,
+                dispositivo: todos ? dispositivo : undefined
+            })
         } catch (erro) {
             console.error("Erro no endpoint de deslogar usuario, erro: ", erro)
             return res.status(500).json({
@@ -75,27 +120,10 @@ export const controllerAutenticacao = {
                 "msg-code": 1,
             })
         }
-        // limpando cookie e retornando usuario
-        return res.status(200).clearCookie("sessao_token", { path: "/" }).json({
+        // retornando usuario
+        // não precisa deletar o cookie, pq se o dispositivo atual do usuario tiver sido removido, o middleware ja vai remover automaticamente
+        return res.status(200).json({
             msg: "Usuario Deslogado.",
-            "msg-code": 0,
-        })
-    },
-    deslogarDispositivos: async (req: Request, res: Response) => {
-        const usuario = req.usuario
-        try {
-            // chamando service
-            await serviceAutenticacao.desefetivarLogin({ usuario })
-        } catch (erro) {
-            console.error("Erro no endpoint de deslogar dispositivos, erro: ", erro)
-            return res.status(500).json({
-                msg: "Erro Interno no Servidor.",
-                "msg-code": 1,
-            })
-        }
-        // limpando cookie e retornando usuario
-        return res.status(200).clearCookie("sessao_token", { path: "/" }).json({
-            msg: "Dispositivos Deslogados.",
             "msg-code": 0,
         })
     },

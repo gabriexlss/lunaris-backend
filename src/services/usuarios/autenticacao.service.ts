@@ -18,7 +18,7 @@ interface efetivarLoginProps {
     agente: string
 }
 interface desefetivarLoginProps {
-    dispositivo?: string
+    dispositivo?: string | undefined
     usuario: string
 }
 interface validarJWTProps {
@@ -62,7 +62,7 @@ export const serviceAutenticacao = {
     // efetiva o login do usuario, registrando seu dispositivo e criando seu token
     efetivarLogin: async ({ id, ip, agente }: efetivarLoginProps) => {
         // tratando o agente
-        const Dispositivos = ["Bot", "iPhone", "iPad", "Android", "ChromeOS", "Windows", "macOS", "Linux"] as const
+        const Dispositivos = ["Bot", "iPhone", "iPad", "Android", "Postman","ChromeOS", "Windows", "macOS", "Linux"] as const
 
         const agenteTratado = Dispositivos.find((so) => agente.includes(so)) ?? "Desconhecido"
 
@@ -90,7 +90,7 @@ export const serviceAutenticacao = {
     // remove o login do usuario
     desefetivarLogin: async ({ dispositivo, usuario }: desefetivarLoginProps) => {
         // atualiza o dispositivo com a data atual no revogado, se não especificar dispostivo, revoga todos do usuario
-        await db
+        const dispositivos = await db
             .update(dispositivosTable)
             .set({ revogado_em: new Date() })
             .where(
@@ -100,6 +100,8 @@ export const serviceAutenticacao = {
                     isNull(dispositivosTable.revogado_em)
                 )
             )
+            .returning()
+        
         return
     },
     // recebe um token jwt e devolve os dados dele
